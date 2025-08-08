@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+<title>TF Pack Opener (Mobile) v1.2</title>
+<style>
+  :root {
+    --bg:#0b0f17;
+    --card:#121826;
+    --ink:#eaeef7;
+    --muted:#a9b3c7;
+    --accent:#64d3ff;
+    --rare:#6ecb5a;
+    --epic:#9b6ef3;
+    --legend:#ffcc55;
+    --danger:#ff6b6b;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,Roboto,Inter,Arial,sans-serif}
+  .app{max-width:540px;margin:0 auto;padding:12px 12px 90px}
+  header{display:flex;gap:10px;align-items:center;justify-content:space-between;position:sticky;top:0;background:linear-gradient(180deg,rgba(11,15,23,0.95),rgba(11,15,23,0.4) 65%,transparent);backdrop-filter:blur(6px);padding:10px 4px;z-index:5}
+  .brand{display:flex;gap:10px;align-items:center}
+  .logo{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#111b2d,#172234)}
+  .brand h1{font-size:18px;margin:0;font-weight:700;letter-spacing:0.2px}
+  .wallet{display:flex;gap:10px;align-items:center}
+  .pill{display:flex;align-items:center;gap:6px;background:var(--card);padding:8px 10px;border-radius:999px;border:1px solid #1d2638;font-size:13px}
+  .pill .num{font-variant-numeric:tabular-nums}
+  .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+  .tab{background:#10182a;border:1px solid #1c2640;color:var(--muted);padding:10px;border-radius:10px;text-align:center;font-size:13px}
+  .tab.active{color:var(--ink);border-color:#29406f;background:#0f1b33}
+  .panel{background:var(--card);border:1px solid #1d2638;border-radius:14px;padding:12px}
+  h2{margin:6px 0 10px;font-size:16px}
+  .packs{display:grid;grid-template-columns:1fr;gap:10px}
+  .pack{display:flex;align-items:center;gap:10px;background:#0e1727;border:1px solid #1b2742;padding:12px;border-radius:14px}
+  .pack .icon{width:46px;height:60px;border-radius:8px;background:linear-gradient(135deg,#1b2640,#101a2d);display:flex;align-items:center;justify-content:center;border:1px solid #23355e}
+  .pack .meta{flex:1}
+  .pack .meta .name{font-weight:700}
+  .pack .meta .odds{color:var(--muted);font-size:12px}
+  .btn{appearance:none;border:0;background:var(--accent);color:#031422;font-weight:800;padding:10px 12px;border-radius:12px;font-size:14px}
+  .btn.secondary{background:#192a48;color:var(--ink);border:1px solid #2b406a}
+  .btn.danger{background:var(--danger);color:#140a0a}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .card{background:linear-gradient(180deg,#0d1526,#0b1220);border:1px solid #1b2742;border-radius:16px;padding:10px;position:relative;overflow:hidden}
+  .ovr{position:absolute;top:8px;left:8px;font-weight:900;font-size:18px;background:#101a2d;border:1px solid #263a66;padding:2px 6px;border-radius:8px}
+  .name{font-weight:700;margin-top:58px;font-size:14px}
+  .pos{color:var(--muted);font-size:12px}
+  .rar{position:absolute;top:8px;right:8px;font-size:11px;padding:4px 6px;border-radius:999px;border:1px solid #263a66;color:#dfe8ff}
+  .rar.common{background:#1a2135}
+  .rar.rare{background:linear-gradient(135deg,#122117,#16291a);border-color:#244d31;color:#b7f1b3}
+  .rar.epic{background:linear-gradient(135deg,#1a1328,#23183a);border-color:#432b79;color:#e2d3ff}
+  .rar.legend{background:linear-gradient(135deg,#2c220a,#3a2d0e);border-color:#6a5413;color:#ffe9a7}
+  .face{position:absolute;top:32px;left:0;width:100%;height:70px}
+  .face svg{width:100%;height:100%}
+  .list{display:grid;grid-template-columns:1fr;gap:8px}
+  .row{display:flex;align-items:center;gap:10px;background:#0e1727;border:1px solid #1b2742;padding:8px;border-radius:12px}
+  .row .small{width:40px;height:52px;border-radius:8px;background:#0f1b2c;border:1px solid #24365e;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+  .row .small .ovr{top:4px;left:4px;font-size:12px;padding:2px 4px}
+  .row .small .face{top:22px;height:28px}
+  .row .grow{flex:1}
+  .row .actions{display:flex;gap:6px}
+  .hint{color:var(--muted);font-size:12px}
+  .walkout{position:fixed;inset:0;background:radial-gradient( circle at 50% 60%, rgba(255,255,255,0.08), rgba(0,0,0,0.96) 60% ), #000;display:none;align-items:center;justify-content:center;z-index:20}
+  .walkout.active{display:flex;animation:fade 0.3s}
+  .walkout .flare{position:absolute;inset:0;background:conic-gradient(from 0deg at 50% 50%, rgba(255,255,255,0.0), rgba(255,255,255,0.35), rgba(255,255,255,0.0));filter:blur(30px);mix-blend-mode:screen;animation:spin 1.1s linear infinite}
+  .walkout .card{transform:scale(1.1);box-shadow:0 0 40px rgba(255,204,85,0.25)}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  .toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#101a2d;border:1px solid #29406f;padding:10px 12px;border-radius:10px;display:none;z-index:50}
+  .toast.show{display:block;animation:fade 0.2s}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <div class="logo"></div>
+      <h1>TF Pack Opener</h1>
+    </div>
+    <div class="wallet">
+      <div class="pill">🪙 <span class="num" id="coins">0</span></div>
+      <button class="pill btn secondary" id="resetBtn">Reset</button>
+    </div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="packs">Packs</button>
+    <button class="tab" data-tab="club">Club</button>
+    <button class="tab" data-tab="sbc">SBC</button>
+    <button class="tab" data-tab="info">Info</button>
+  </div>
+
+  <section class="panel" id="packs">
+    <h2>Packs</h2>
+    <div class="packs" id="packsContainer">
+      <div class="pack">
+        <div class="icon">🥉</div>
+        <div class="meta">
+          <div class="name">Bronze Pack</div>
+          <div class="odds">45–65 OVR focus • Small rare chance</div>
+        </div>
+        <button class="btn" data-pack="bronze">Buy 400</button>
+      </div>
+      <div class="pack">
+        <div class="icon">🥈</div>
+        <div class="meta">
+          <div class="name">Silver Pack</div>
+          <div class="odds">66–75 OVR focus • Some rare, tiny epic</div>
+        </div>
+        <button class="btn" data-pack="silver">Buy 2,500</button>
+      </div>
+      <div class="pack">
+        <div class="icon">🥇</div>
+        <div class="meta">
+          <div class="name">Gold Pack</div>
+          <div class="odds">76–92 OVR focus • Rare/Epic/Legend chance</div>
+        </div>
+        <button class="btn" data-pack="gold">Buy 7,500</button>
+      </div>
+      <div class="hint">Each pack contains 1 player card. Duplicates can be quick-sold for coins.</div>
+    </div>
+    <div style="height:6px"></div>
+    <div class="panel">
+      <div class="grid">
+        <button class="btn secondary" id="fastToggle">Toggle: Fast/Cinematic</button>
+        <button class="btn secondary" id="freeCoins">Daily Gift +5,000</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="club" style="display:none">
+    <h2>Your Club</h2>
+    <div class="list" id="clubList"></div>
+    <div class="hint">Tip: tap a card → Quick-sell or add to SBC.</div>
+  </section>
+
+  <section class="panel" id="sbc" style="display:none">
+    <h2>SBC: 82-Rated Squad</h2>
+    <div class="sbc-box">
+      <div class="hint">Submit 11 players with <b>avg OVR ≥ 82</b> and <b>≥ 3 rare+</b> cards to earn a <b>Special Gold Pack</b>. Players are consumed.</div>
+      <div class="sbc-slot" id="sbcSlot"></div>
+      <div class="grid" style="margin-top:8px">
+        <button class="btn secondary" id="fillSbc">Auto Fill</button>
+        <button class="btn danger" id="clearSbc">Clear</button>
+      </div>
+      <div style="height:8px"></div>
+      <button class="btn" id="submitSbc">Submit Squad → Claim Special Pack</button>
+    </div>
+  </section>
+
+  <section class="panel" id="info" style="display:none">
+    <h2>Info & Odds</h2>
+    <div class="sbc-box">
+      <div><b>Rarity</b></div>
+      <div class="hint">Common &lt; 75 • Rare 75–84 • Epic 85–89 • Legend ≥ 90</div>
+    </div>
+    <div class="sbc-box">
+      <div><b>Pack odds (approx)</b></div>
+      <div class="hint">Bronze: 90% Common, 9% Rare, 1% Epic</div>
+      <div class="hint">Silver: 70% Common, 25% Rare, 5% Epic</div>
+      <div class="hint">Gold: 40% Common, 40% Rare, 15% Epic, 5% Legend</div>
+      <div class="hint">Special Gold (SBC): 20% Rare, 55% Epic, 25% Legend</div>
+    </div>
+    <div class="sbc-box">
+      <div class="hint">Saves locally on your device. Names only with generated faces (no logos/images).</div>
+    </div>
+  </section>
+</div>
+
+<div class="walkout" id="walkout">
+  <div class="flare"></div>
+  <div class="card" id="walkoutCard"></div>
+</div>
+
+<div class="toast" id="toast">Saved.</div>
+
+<script>
+// ----------------------- Config / Versioning -----------------------
+const SAVE_KEY = "tf_pack_v12";
+const START_COINS = 10000;
+const VERSION = "1.2";
+
+// ----------------------- Packs -----------------------
+const PACKS = {
+  bronze: { cost: 400, odds: {common:0.90, rare:0.09, epic:0.01, legend:0}, pool: "bronze" },
+  silver: { cost: 2500, odds: {common:0.70, rare:0.25, epic:0.05, legend:0}, pool: "silver" },
+  gold:   { cost: 7500, odds: {common:0.40, rare:0.40, epic:0.15, legend:0.05}, pool: "gold" },
+  special:{ cost: 0, odds: {common:0.00, rare:0.20, epic:0.55, legend:0.25}, pool: "gold" }
+};
+
+// ----------------------- Player Data -----------------------
+const PLAYERS = [
+  // Bronze-ish (45-65)
+  {name:"Jude Soonsup-Bell", pos:"ST", ovr:62},
+  {name:"Charlie Patino", pos:"CM", ovr:64},
+  {name:"Luca Netz", pos:"LB", ovr:65},
+  {name:"James Trafford", pos:"GK", ovr:64},
+  {name:"Yaser Asprilla", pos:"CAM", ovr:65},
+  {name:"Endrick (Young)", pos:"ST", ovr:65},
+  // Silver (66-75)
+  {name:"Harvey Elliott", pos:"RM", ovr:74},
+  {name:"Anthony Gordon", pos:"LW", ovr:75},
+  {name:"Alejandro Garnacho", pos:"LW", ovr:75},
+  {name:"Rico Lewis", pos:"RB", ovr:72},
+  {name:"Marc Guiu", pos:"ST", ovr:71},
+  {name:"Arda Güler", pos:"CAM", ovr:75},
+  // Gold (76-92 typical)
+  {name:"Declan Rice", pos:"CDM", ovr:88},
+  {name:"Bukayo Saka", pos:"RW", ovr:87},
+  {name:"Erling Haaland", pos:"ST", ovr:92},
+  {name:"Kylian Mbappé", pos:"ST", ovr:92},
+  {name:"Jude Bellingham", pos:"CM", ovr:90},
+  {name:"Lionel Messi", pos:"RW", ovr:90},
+  {name:"Kevin De Bruyne", pos:"CM", ovr:91},
+  {name:"Virgil van Dijk", pos:"CB", ovr:89},
+  {name:"Mohamed Salah", pos:"RW", ovr:89},
+  {name:"Harry Kane", pos:"ST", ovr:90},
+  {name:"Rodri", pos:"CDM", ovr:90},
+  {name:"Vinícius Jr", pos:"LW", ovr:90},
+  {name:"Neymar Jr", pos:"LW", ovr:89},
+  {name:"Cristiano Ronaldo", pos:"ST", ovr:88},
+  {name:"Heung-min Son", pos:"LW", ovr:88},
+  {name:"Ter Stegen", pos:"GK", ovr:89},
+  {name:"Thibaut Courtois", pos:"GK", ovr:90},
+  {name:"Antoine Griezmann", pos:"CF", ovr:88},
+  {name:"Bernardo Silva", pos:"CM", ovr:88},
+  {name:"Phil Foden", pos:"CAM", ovr:88},
+  {name:"William Saliba", pos:"CB", ovr:86},
+  {name:"Rúben Dias", pos:"CB", ovr:88},
+  {name:"Raphaël Leão", pos:"LW", ovr:87},
+  {name:"Rodrygo", pos:"RW", ovr:86},
+  {name:"Martin Ødegaard", pos:"CAM", ovr:89},
+  {name:"Federico Valverde", pos:"CM", ovr:88},
+  {name:"Gianluigi Donnarumma", pos:"GK", ovr:88},
+  {name:"Luka Modrić", pos:"CM", ovr:87},
+  {name:"Toni Kroos", pos:"CM", ovr:86},
+  {name:"Bruno Fernandes", pos:"CAM", ovr:87}
+];
+
+const pool = {
+  bronze: PLAYERS.filter(p=>p.ovr<=65),
+  silver: PLAYERS.filter(p=>p.ovr>65 && p.ovr<=75),
+  gold:   PLAYERS.filter(p=>p.ovr>75)
+};
+
+// ----------------------- State -----------------------
+const state = {
+  version: VERSION,
+  coins: START_COINS,
+  club: [],
+  cinematic: true,
+  lastGift: 0,
+  sbc: [],
+  activeTab: "packs"
+};
+
+// ----------------------- Utils -----------------------
+const $ = sel => document.querySelector(sel);
+const $$ = sel => Array.from(document.querySelectorAll(sel));
+function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("show"); setTimeout(()=>t.classList.remove("show"), 1200); }
+function coinFmt(n){ return n.toLocaleString(); }
+function rarityFromOvr(ovr){ if(ovr>=90) return "legend"; if(ovr>=85) return "epic"; if(ovr>=75) return "rare"; return "common"; }
+function pickRarity(odds){ const r=Math.random(); let a=0; for(const k of ["common","rare","epic","legend"]){ a+=odds[k]||0; if(r<a) return k; } return "common"; }
+function weightedPick(arr, target){ let best=arr[0],score=-1; for(const x of arr){ const s=1/(1+Math.abs(x.ovr-target))+Math.random()*0.2; if(s>score){best=x; score=s;} } return best; }
+function quickSellValue(ovr, rarity){ const base=Math.round(ovr*10); const mult=rarity==="legend"?30:rarity==="epic"?12:rarity==="rare"?4:1.4; return Math.round(base*mult); }
+
+// ----------------------- Persistence -----------------------
+function save(){ localStorage.setItem(SAVE_KEY, JSON.stringify(state)); }
+function load(){
+  const raw = localStorage.getItem(SAVE_KEY);
+  if(raw){
+    try{ const s=JSON.parse(raw); Object.assign(state, s); }
+    catch(e){ /* ignore, start fresh */ }
+  } else {
+    // Ensure fresh start at 10k
+    state.coins = START_COINS;
+    save();
+  }
+  render();
+}
+
+// ----------------------- Rendering -----------------------
+function cardHTML(p, small=false){
+  const rar = rarityFromOvr(p.ovr);
+  const wrap = small?`<div class="small">`:`<div class="card">`;
+  return `${wrap}
+    <div class="ovr">${p.ovr}</div>
+    <div class="rar ${rar}">${rar}</div>
+    <div class="face">${faceSVG(p.name)}</div>
+    ${small?``:`<div class="name">${p.name}</div><div class="pos">${p.pos}</div>`}
+  </div>`;
+}
+
+function faceSVG(name){
+  // stable, generated face
+  const s = Array.from(name).reduce((a,c)=>Math.imul(a^c.charCodeAt(0), 2654435761)>>>0, 2166136261);
+  const a = (s % 360), b = ((s>>8)%360), c = ((s>>16)%360);
+  const skin = `hsl(${(a+20)%360} 40% 60%)`;
+  const hair = `hsl(${b} 45% 25%)`;
+  const kit  = `hsl(${c} 70% 45%)`;
+  return `<svg viewBox="0 0 300 180" xmlns="http://www.w3.org/2000/svg">
+    <rect width="300" height="180" fill="${kit}"/>
+    <circle cx="150" cy="95" r="42" fill="${skin}"/>
+    <rect x="100" y="122" width="100" height="30" rx="14" fill="${kit}"/>
+    <path d="M110 70 q40 -28 80 0" fill="${hair}"/>
+    <circle cx="135" cy="95" r="4" fill="#111"/>
+    <circle cx="165" cy="95" r="4" fill="#111"/>
+    <path d="M132 112 q18 10 36 0" stroke="#111" stroke-width="3" fill="none" />
+  </svg>`;
+}
+
+function render(){
+  // header
+  $("#coins").textContent = coinFmt(state.coins);
+
+  // tabs
+  $$(".tab").forEach(t=>t.classList.toggle("active", t.dataset.tab===state.activeTab));
+  document.querySelectorAll("section.panel").forEach(s=>s.style.display="none");
+  $("#"+state.activeTab).style.display = "";
+
+  // club
+  const list = $("#clubList");
+  list.innerHTML = "";
+  const sorted = [...state.club].sort((a,b)=>b.ovr-a.ovr);
+  for(const p of sorted){
+    const row = document.createElement("div");
+    row.className = "row";
+    row.innerHTML = `
+      ${cardHTML(p,true)}
+      <div class="grow">
+        <div><b>${p.name}</b> — ${p.pos} • OVR ${p.ovr}</div>
+        <div class="hint">Tap: Quick-sell or add to SBC</div>
+      </div>
+      <div class="actions">
+        <button class="btn secondary" data-act="sbc" data-id="${p.id}">Add to SBC</button>
+        <button class="btn danger" data-act="sell" data-id="${p.id}">Sell</button>
+      </div>
+    `;
+    list.appendChild(row);
+  }
+
+  // sbc slot
+  const slot = $("#sbcSlot");
+  slot.innerHTML = "";
+  for(const id of state.sbc){
+    const p = state.club.find(x=>x.id===id);
+    if(!p) continue;
+    const chip = document.createElement("div");
+    chip.className = "chip";
+    chip.dataset.id = id;
+    chip.textContent = `${p.name} (${p.ovr})`;
+    chip.title = "Tap to remove";
+    chip.addEventListener("click", ()=>{
+      state.sbc = state.sbc.filter(x=>x!==id);
+      save(); render();
+    });
+    slot.appendChild(chip);
+  }
+}
+
+// ----------------------- Gameplay -----------------------
+function buyPack(key){
+  const pack = PACKS[key];
+  if(!pack) return;
+  if(pack.cost>0 && state.coins < pack.cost){ toast("Not enough coins"); return; }
+  if(pack.cost>0){ state.coins -= pack.cost; }
+
+  const rar = pickRarity(pack.odds);
+  const arr = pool[pack.pool];
+  const target = rar==="legend"?92:rar==="epic"?87:rar==="rare"?78:62;
+  const base = weightedPick(arr, target);
+  const p = {...base};
+  p.rarity = rarityFromOvr(p.ovr);
+  p.id = crypto.randomUUID();
+
+  state.club.push(p);
+  save();
+
+  if(state.cinematic && (p.rarity==="legend" || p.rarity==="epic" || p.ovr>=86)){
+    showWalkout(p);
+  } else {
+    toast(`${p.name} (${p.ovr}) added to club`);
+    render();
+  }
+}
+
+function showWalkout(p){
+  const w = $("#walkout");
+  const c = $("#walkoutCard");
+  c.innerHTML = cardHTML(p,false);
+  w.classList.add("active");
+  setTimeout(()=>{ w.classList.remove("active"); render(); }, 1600);
+}
+
+function quickSell(id){
+  const i = state.club.findIndex(x=>x.id===id);
+  if(i<0) return;
+  const p = state.club[i];
+  const val = quickSellValue(p.ovr, p.rarity);
+  state.club.splice(i,1);
+  state.coins += val;
+  save(); render();
+  toast(`Sold ${p.name} +${coinFmt(val)}`);
+}
+
+function addToSbc(id){
+  if(state.sbc.includes(id)){ toast("Already in SBC"); return; }
+  if(state.sbc.length>=11){ toast("SBC full (11)"); return; }
+  state.sbc.push(id);
+  save(); render();
+}
+
+function clearSbc(){ state.sbc=[]; save(); render(); }
+
+function autoFillSbc(){
+  const avail = state.club.filter(p=>!state.sbc.includes(p.id)).sort((a,b)=>b.ovr-a.ovr);
+  for(const p of avail){
+    if(state.sbc.length>=11) break;
+    state.sbc.push(p.id);
+  }
+  save(); render();
+}
+
+function submitSbc(){
+  if(state.sbc.length<11){ toast("Need 11 players"); return; }
+  const players = state.sbc.map(id=>state.club.find(p=>p.id===id)).filter(Boolean);
+  const avg = players.reduce((a,b)=>a+b.ovr,0)/players.length;
+  const rares = players.filter(p=>["rare","epic","legend"].includes(p.rarity)).length;
+  if(avg<82 || rares<3){ toast("Requirements not met"); return; }
+  // consume
+  state.club = state.club.filter(p=>!state.sbc.includes(p.id));
+  state.sbc = [];
+  save(); render();
+  toast("SBC Complete → Special Pack!");
+  setTimeout(()=>buyPack("special"), 500);
+}
+
+// ----------------------- Events -----------------------
+document.querySelector(".tabs").addEventListener("click", (e)=>{
+  const btn = e.target.closest(".tab");
+  if(!btn) return;
+  state.activeTab = btn.dataset.tab;
+  render();
+  save();
+});
+
+document.getElementById("packsContainer").addEventListener("click", (e)=>{
+  const b = e.target.closest("button[data-pack]");
+  if(!b) return;
+  buyPack(b.dataset.pack);
+});
+
+document.getElementById("clubList").addEventListener("click", (e)=>{
+  const b = e.target.closest("button[data-act]");
+  if(!b) return;
+  const id = b.dataset.id;
+  if(b.dataset.act==="sell") quickSell(id);
+  if(b.dataset.act==="sbc") addToSbc(id);
+});
+
+document.getElementById("fastToggle").addEventListener("click", ()=>{
+  state.cinematic = !state.cinematic;
+  save();
+  toast(state.cinematic?"Cinematic ON":"Fast Reveal ON");
+});
+
+document.getElementById("freeCoins").addEventListener("click", ()=>{
+  const now = Date.now();
+  if(now - state.lastGift < 1000*60*60*20){ toast("Daily gift not ready"); return; }
+  state.lastGift = now;
+  state.coins += 5000;
+  save(); render();
+  toast("+5,000 Coins");
+});
+
+document.getElementById("resetBtn").addEventListener("click", ()=>{
+  if(confirm("Reset progress to 10,000 coins?")){
+    localStorage.removeItem(SAVE_KEY);
+    location.reload();
+  }
+});
+
+document.getElementById("walkout").addEventListener("click", ()=>{
+  document.getElementById("walkout").classList.remove("active");
+  render();
+});
+
+// ----------------------- Init -----------------------
+load();
+</script>
+</body>
+</html>
